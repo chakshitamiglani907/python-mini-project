@@ -1,0 +1,79 @@
+import tkinter as tk
+from tkinter import messagebox
+
+# --- Function to add expense ---
+def add_expense():
+    date = date_entry.get()
+    category = category_entry.get()
+    amount = amount_entry.get()
+    desc = desc_entry.get()
+
+    if not date or not category or not amount:
+        messagebox.showerror("Input Error", "Please fill all required fields!")
+        return
+
+    try:
+        amount = float(amount)
+    except ValueError:
+        messagebox.showerror("Input Error", "Amount must be a number.")
+        return
+
+    line = f"{date} | {category} | ₹{amount} | {desc}\n"
+
+    # ✅ Use UTF-8 encoding for ₹ symbol
+    with open("expenses.txt", "a", encoding="utf-8") as f:
+        f.write(line)
+
+    messagebox.showinfo("Saved", "Expense added successfully!")
+    clear_fields()
+
+# --- Function to view saved expenses ---
+def view_expenses():
+    try:
+        with open("expenses.txt", "r", encoding="utf-8") as f:
+            data = f.read()
+    except FileNotFoundError:
+        data = "No expenses found."
+
+    text_box.delete(1.0, tk.END)
+    text_box.insert(tk.END, data)
+
+# --- Function to clear fields ---
+def clear_fields():
+    date_entry.delete(0, tk.END)
+    category_entry.delete(0, tk.END)
+    amount_entry.delete(0, tk.END)
+    desc_entry.delete(0, tk.END)
+
+# --- GUI Setup ---
+root = tk.Tk()
+root.title("💰 Personal Expense Manager")
+root.geometry("400x400")
+root.config(bg="#e3f2fd")
+
+# Labels and Entries
+tk.Label(root, text="Date (YYYY-MM-DD):", bg="#e3f2fd").pack()
+date_entry = tk.Entry(root)
+date_entry.pack()
+
+tk.Label(root, text="Category:", bg="#e3f2fd").pack()
+category_entry = tk.Entry(root)
+category_entry.pack()
+
+tk.Label(root, text="Amount (₹):", bg="#e3f2fd").pack()
+amount_entry = tk.Entry(root)
+amount_entry.pack()
+
+tk.Label(root, text="Description:", bg="#e3f2fd").pack()
+desc_entry = tk.Entry(root)
+desc_entry.pack()
+
+# Buttons
+tk.Button(root, text="Add Expense", bg="#4CAF50", fg="white", command=add_expense).pack(pady=5)
+tk.Button(root, text="View Expenses", bg="#2196F3", fg="white", command=view_expenses).pack(pady=5)
+
+# Text Box to display expenses
+text_box = tk.Text(root, height=10, width=45)
+text_box.pack(pady=10)
+
+root.mainloop()
